@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0D282C"/>
+  <path d="M0 320 Q 250 280 500 320 T 800 300 L 800 500 L 0 500 Z" fill="#17573E" fill-opacity="0.55"/>
+  <path d="M100 370 H700 M140 410 H660" stroke="#2D8A68" stroke-width="2.5"/>
+  <circle cx="430" cy="295" r="14" fill="#22D3EE"/>
+  <rect x="24" y="24" width="355" height="34" rx="6" fill="#071426" stroke="#1E3A5F"/>
+  <text x="40" y="46" fill="#E2E8F0" font-family="sans-serif" font-size="13" font-weight="600">AGRICULTURAL LAND SURVEY • PLACEHOLDER</text>
+</svg>

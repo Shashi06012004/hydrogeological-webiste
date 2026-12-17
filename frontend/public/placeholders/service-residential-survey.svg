@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0B1F3A"/>
+  <rect x="180" y="130" width="440" height="270" rx="8" stroke="#38BDF8" stroke-width="2" fill="#102A4C"/>
+  <rect x="240" y="175" width="220" height="160" rx="4" stroke="#64748B" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="535" cy="205" r="18" fill="#06B6D4" fill-opacity="0.4" stroke="#22D3EE" stroke-width="2.5"/>
+  <rect x="24" y="24" width="340" height="34" rx="6" fill="#071426" stroke="#1E3A5F"/>
+  <text x="40" y="46" fill="#E2E8F0" font-family="sans-serif" font-size="13" font-weight="600">RESIDENTIAL PLOT SURVEY • PLACEHOLDER</text>
+</svg>

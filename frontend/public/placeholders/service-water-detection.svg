@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0F2647"/>
+  <path d="M0 240 Q 200 220 400 240 T 800 235" stroke="#2D8A68" stroke-width="3"/>
+  <path d="M0 320 Q 220 295 440 330 T 800 315 L 800 390 Q 480 415 240 380 T 0 395 Z" fill="#0E6BA8" fill-opacity="0.45"/>
+  <path d="M120 180 L240 165 L360 120 L480 155 L600 175 L680 165" stroke="#22D3EE" stroke-width="3"/>
+  <circle cx="360" cy="120" r="7" fill="#22D3EE"/>
+  <line x1="360" y1="120" x2="360" y2="375" stroke="#22D3EE" stroke-dasharray="6 5" stroke-width="2"/>
+  <rect x="24" y="24" width="360" height="34" rx="6" fill="#071426" stroke="#1E3A5F"/>
+  <text x="40" y="46" fill="#E2E8F0" font-family="sans-serif" font-size="13" font-weight="600">UNDERGROUND WATER DETECTION • PLACEHOLDER</text>
+</svg>

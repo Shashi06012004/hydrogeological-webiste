@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#071426"/>
+  <g stroke="#1E3A5F" stroke-width="1">
+    <path d="M80 100H720M80 180H720M80 260H720M80 340H720M80 420H720"/>
+    <path d="M160 80V440M280 80V440M400 80V440M520 80V440M640 80V440"/>
+  </g>
+  <path d="M80 280 L180 255 L280 300 L380 175 L480 240 L580 270 L720 230" stroke="#22D3EE" stroke-width="3.5" fill="none"/>
+  <path d="M80 330 L180 310 L280 340 L380 260 L480 315 L580 335 L720 300" stroke="#2D8A68" stroke-width="2.5" fill="none"/>
+  <text x="400" y="60" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="14" font-weight="600">SURVEY PROFILE GRAPH PLACEHOLDER — REPLACE WITH ACTUAL GRAPH</text>
+</svg>

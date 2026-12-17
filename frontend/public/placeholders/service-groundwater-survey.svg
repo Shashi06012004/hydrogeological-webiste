@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#102A4C"/>
+  <path d="M80 360 H720 M80 280 H720 M80 200 H720" stroke="#1E3A5F" stroke-width="1.5"/>
+  <path d="M80 245 Q 210 215 340 255 T 600 230 T 720 250" stroke="#06B6D4" stroke-width="3"/>
+  <path d="M80 315 Q 240 295 400 325 T 720 305" stroke="#2D8A68" stroke-width="3"/>
+  <rect x="24" y="24" width="310" height="34" rx="6" fill="#071426" stroke="#1E3A5F"/>
+  <text x="40" y="46" fill="#E2E8F0" font-family="sans-serif" font-size="13" font-weight="600">GROUNDWATER SURVEY • PLACEHOLDER</text>
+</svg>
