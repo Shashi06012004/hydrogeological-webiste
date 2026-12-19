@@ -58,10 +58,10 @@ export function LocationLandingPage() {
                 structuredData={schema}
             />
 
-            <section className="border-b border-[#1A2421]/[0.08] bg-[#0F5C4D] py-14 text-white">
-                <div className="container-shell">
-                    <div className="inline-flex items-center gap-2 rounded-md bg-white/15 px-3 py-1 text-xs font-medium text-[#86C7B9]">
-                        <MapPin className="h-3.5 w-3.5" />
+            <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#06181F] via-[#0B2B36] to-[#0F3A47] py-14 text-white">
+                <div className="container-shell relative z-10">
+                    <div className="glass-pill border-[#28B8CC]/30 bg-[#28B8CC]/10 text-[#BAEBF0]">
+                        <MapPin className="h-3.5 w-3.5 text-[#28B8CC]" />
                         <span>
                             {distName}, {stateName}
                         </span>
@@ -73,7 +73,7 @@ export function LocationLandingPage() {
                             : `Scientific Bore Point Survey in ${district.name}`}
                     </h1>
 
-                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D4DDD9] sm:text-base">
+                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#CBE0E3] sm:text-base">
                         {lang === "te" ? district.terrainTe : district.terrainEn}
                     </p>
 
@@ -98,19 +98,19 @@ export function LocationLandingPage() {
                 <div className="container-shell grid gap-8 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-5">
                         <div className="surface-card p-6">
-                            <h2 className="text-xl font-semibold text-[#1A2421]">
+                            <h2 className="text-xl font-semibold text-[#0A2128]">
                                 {lang === "te"
                                     ? `${district.nameTe} పరిసర మండలాలలో సేవలు`
                                     : `Field Survey Coverage in ${district.name}`}
                             </h2>
-                            <p className="mt-2 text-sm text-[#4F5B56]">
-                                <strong className="font-semibold text-[#1A2421]">
+                            <p className="mt-2 text-sm text-[#38535B]">
+                                <strong className="font-semibold text-[#0A2128]">
                                     {lang === "te" ? "ప్రధాన మండలాలు / ప్రాంతాలు: " : "Key Mandals Covered: "}
                                 </strong>
                                 {district.mandalsHint}
                             </p>
 
-                            <ul className="mt-5 space-y-2.5 text-sm text-[#4F5B56]">
+                            <ul className="mt-5 space-y-2.5 text-sm text-[#38535B]">
                                 {[
                                     lang === "te"
                                         ? "వ్యవసాయ పొలాలకు బోర్ పాయింట్ సర్వే"
@@ -126,7 +126,7 @@ export function LocationLandingPage() {
                                         : "Guidance overseen by Dr. S. Satheesh Kumar, Assistant Professor (Geology)",
                                 ].map((pt) => (
                                     <li key={pt} className="flex items-start gap-2">
-                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1A7F4B]" />
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
                                         <span>{pt}</span>
                                     </li>
                                 ))}
@@ -134,7 +134,7 @@ export function LocationLandingPage() {
                         </div>
 
                         <div className="surface-card p-6">
-                            <h3 className="text-sm font-semibold text-[#0F5C4D]">
+                            <h3 className="text-sm font-semibold text-[#0B6E87]">
                                 {lang === "te" ? "ఇతర జిల్లాలు చూడండి" : "Other Telangana & AP Districts"}
                             </h3>
                             <div className="mt-3 flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ export function LocationLandingPage() {
                                         <Link
                                             key={d.slug}
                                             to={`/locations/${d.slug}`}
-                                            className="rounded-lg border border-[#1A2421]/10 bg-[#F7F6F2] px-2.5 py-1 text-xs font-medium text-[#1A2421] transition-colors hover:border-[#0F5C4D] hover:bg-[#0F5C4D] hover:text-white"
+                                            className="rounded-lg border border-[#0A2128]/10 bg-[#F2F7F6] px-2.5 py-1 text-xs font-medium text-[#0A2128] transition-colors hover:border-[#0B6E87] hover:bg-[#0B6E87] hover:text-white"
                                         >
                                             {lang === "te" ? d.nameTe : d.name}
                                         </Link>

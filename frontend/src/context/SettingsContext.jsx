@@ -61,6 +61,7 @@ export const DEFAULT_SETTINGS = {
     successVideoUrl: "",
     instrumentPhotoUrl: "/images/aquifer-network-mapping.jpg",
   },
+  heroSlides: [],
   pricing: {
     startingPrice: "Call for affordable farm / plot survey quote",
     travelFeeNote:
@@ -113,6 +114,7 @@ export function SettingsProvider({ children }) {
           ...(data.data.secondaryContact || {}),
         },
         heroMedia: { ...DEFAULT_SETTINGS.heroMedia, ...(data.data.heroMedia || {}) },
+        heroSlides: Array.isArray(data.data.heroSlides) ? data.data.heroSlides : [],
         pricing: { ...DEFAULT_SETTINGS.pricing, ...(data.data.pricing || {}) },
         trustMetrics: { ...DEFAULT_SETTINGS.trustMetrics, ...(data.data.trustMetrics || {}) },
       }

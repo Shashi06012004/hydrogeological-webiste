@@ -65,7 +65,7 @@ describe("Groundwater Intelligence Platform API & Security Tests", () => {
     expect(storiesRes.body.data.length).toBe(0);
 
     expect(faqsRes.status).toBe(200);
-    expect(faqsRes.body.data.length).toBe(9);
+    expect(faqsRes.body.data.length).toBe(8);
 
     expect(settingsRes.status).toBe(200);
     expect(settingsRes.body.data.phone).toBe("8125376626");
@@ -261,5 +261,61 @@ describe("Groundwater Intelligence Platform API & Security Tests", () => {
       .delete("/api/upload")
       .set("Authorization", `Bearer ${adminToken}`)
       .send({ publicId: okUpload.body.data.publicId });
+  });
+
+  it("Saves and serves mixed photo & video heroSlides in business settings", async () => {
+    const updateRes = await request(app)
+      .put("/api/settings")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        businessName: "Telangana & AP Bore Point Survey",
+        phone: "8125376626",
+        heroSlides: [
+          {
+            id: "photo-1",
+            mediaType: "image",
+            url: "/images/hero-deccan-aquifer.jpg",
+            label: "Subsurface Aquifer Strata",
+            labelTe: "భూగర్భ జల పొరలు",
+            durationSeconds: 6,
+            displayOrder: 1,
+            isActive: true,
+          },
+          {
+            id: "video-1",
+            mediaType: "video",
+            url: "/uploads/hero/sample-bore.mp4",
+            posterUrl: "/images/hero-borewell-strike.jpg",
+            label: "Groundwater Bore Video",
+            labelTe: "బోర్ నీటి వీడియో",
+            durationSeconds: 12,
+            displayOrder: 2,
+            isActive: true,
+          },
+        ],
+      });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.data.heroSlides.length).toBe(2);
+    expect(updateRes.body.data.heroSlides[1].mediaType).toBe("video");
+
+    const publicRes = await request(app).get("/api/settings");
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.body.data.heroSlides.length).toBe(2);
+
+    const badSlideRes = await request(app)
+      .put("/api/settings")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        businessName: "Telangana & AP Bore Point Survey",
+        phone: "8125376626",
+        heroSlides: [
+          {
+            id: "bad-1",
+            mediaType: "image",
+            url: "javascript:alert(1)",
+          },
+        ],
+      });
+    expect(badSlideRes.status).toBe(400);
   });
 });

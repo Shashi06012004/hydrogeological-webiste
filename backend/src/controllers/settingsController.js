@@ -30,6 +30,17 @@ export const updateBusinessSettings = asyncHandler(async (req, res) => {
     await deleteUploadedImage(settings.logoPublicId);
   }
 
+  if (Array.isArray(req.body.heroSlides) && Array.isArray(settings.heroSlides)) {
+    const nextPublicIds = new Set(
+      req.body.heroSlides.map((slide) => slide.publicId).filter(Boolean)
+    );
+    const removedPublicIds = settings.heroSlides
+      .map((slide) => slide.publicId)
+      .filter((pid) => pid && !nextPublicIds.has(pid));
+
+    await Promise.all(removedPublicIds.map((pid) => deleteUploadedImage(pid)));
+  }
+
   Object.assign(settings, req.body);
   await settings.save();
 

@@ -1,27 +1,48 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../services/api";
 
 const AuthContext = createContext(undefined);
 
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasChecked, setHasChecked] = useState(false);
+  const inflightRef = useRef(null);
 
-  const refreshSession = async () => {
-    try {
-      const res = await apiFetch("/auth/me");
-      setAdmin(res.data.admin);
-    } catch {
-      localStorage.removeItem("gw_admin_token");
-      setAdmin(null);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const refreshSession = useCallback(async () => {
+    if (inflightRef.current) return inflightRef.current;
+
+    setIsLoading(true);
+    const task = (async () => {
+      try {
+        const res = await apiFetch("/auth/me");
+        setAdmin(res.data.admin);
+      } catch {
+        localStorage.removeItem("gw_admin_token");
+        setAdmin(null);
+      } finally {
+        setHasChecked(true);
+        setIsLoading(false);
+        inflightRef.current = null;
+      }
+    })();
+
+    inflightRef.current = task;
+    return task;
+  }, []);
 
   useEffect(() => {
-    refreshSession();
-  }, []);
+    const hasToken = Boolean(localStorage.getItem("gw_admin_token"));
+    const onAdminRoute =
+      typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+
+    if (hasToken || onAdminRoute) {
+      refreshSession();
+    } else {
+      setHasChecked(false);
+      setIsLoading(false);
+    }
+  }, [refreshSession]);
 
   const login = async (email, password) => {
     const res = await apiFetch("/auth/login", {
@@ -30,6 +51,7 @@ export function AuthProvider({ children }) {
     });
     localStorage.setItem("gw_admin_token", res.data.token);
     setAdmin(res.data.admin);
+    setHasChecked(true);
   };
 
   const logout = async () => {
@@ -38,11 +60,12 @@ export function AuthProvider({ children }) {
     } finally {
       localStorage.removeItem("gw_admin_token");
       setAdmin(null);
+      setHasChecked(true);
     }
   };
 
   return (
-    <AuthContext.Provider value={{ admin, isLoading, login, logout, refreshSession }}>
+    <AuthContext.Provider value={{ admin, isLoading, hasChecked, login, logout, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,37 +1,53 @@
 import { Loader2, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { resolveMediaUrl } from "../services/api";
+import { isVideoUrl } from "../utils/media";
 
-const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
-export function ImageUploadField({ label, value, folder, onChange }) {
+export function ImageUploadField({ label, value, folder, onChange, acceptVideo = false }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+
+  const allowedTypes = acceptVideo
+    ? [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES]
+    : ALLOWED_IMAGE_TYPES;
+  const maxBytes = acceptVideo ? MAX_MEDIA_BYTES : MAX_IMAGE_BYTES;
+  const isVideo = Boolean(acceptVideo && isVideoUrl(value));
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setError("");
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setError("Only JPEG, PNG, and WebP images are permitted.");
+    if (!allowedTypes.includes(file.type)) {
+      setError(
+        acceptVideo
+          ? "Only JPEG, PNG, WebP images and MP4/WebM/MOV videos are permitted."
+          : "Only JPEG, PNG, and WebP images are permitted."
+      );
       return;
     }
-    if (file.size > MAX_SIZE_BYTES) {
-      setError("Image size must be 5 MB or less.");
+    if (file.size > maxBytes) {
+      setError(
+        acceptVideo ? "File size must be 25 MB or less." : "Image size must be 5 MB or less."
+      );
       return;
     }
 
     const formData = new FormData();
-    formData.append("image", file);
+    formData.append(acceptVideo ? "file" : "image", file);
     formData.append("folder", folder);
 
     setUploading(true);
     try {
       const token = localStorage.getItem("gw_admin_token");
-      const res = await fetch(`${API_BASE}/upload`, {
+      const endpoint = acceptVideo ? `${API_BASE}/upload/media` : `${API_BASE}/upload`;
+      const res = await fetch(endpoint, {
         method: "POST",
         credentials: "include",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -43,9 +59,13 @@ export function ImageUploadField({ label, value, folder, onChange }) {
         throw new Error(payload.message || "Upload failed");
       }
 
-      onChange(payload.data.url, payload.data.publicId);
+      onChange(
+        payload.data.url,
+        payload.data.publicId,
+        payload.data.mediaType || (isVideoUrl(payload.data.url) ? "video" : "image")
+      );
     } catch (err) {
-      setError(err.message || "Failed to upload image");
+      setError(err.message || "Failed to upload media");
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -61,11 +81,20 @@ export function ImageUploadField({ label, value, folder, onChange }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {value && (
           <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-            <img
-              src={resolveMediaUrl(value)}
-              alt={label}
-              className="h-full w-full object-cover"
-            />
+            {isVideo ? (
+              <video
+                src={resolveMediaUrl(value)}
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={resolveMediaUrl(value)}
+                alt={label}
+                className="h-full w-full object-cover"
+              />
+            )}
           </div>
         )}
 
@@ -77,12 +106,23 @@ export function ImageUploadField({ label, value, folder, onChange }) {
               </>
             ) : (
               <>
-                <Upload className="h-3.5 w-3.5" /> {value ? "Replace Image" : "Upload Image"}
+                <Upload className="h-3.5 w-3.5" />{" "}
+                {value
+                  ? acceptVideo
+                    ? "Replace Photo / Video"
+                    : "Replace Image"
+                  : acceptVideo
+                    ? "Upload Photo / Video"
+                    : "Upload Image"}
               </>
             )}
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={
+                acceptVideo
+                  ? "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                  : "image/jpeg,image/png,image/webp"
+              }
               onChange={handleFileChange}
               disabled={uploading}
               className="hidden"
@@ -92,7 +132,7 @@ export function ImageUploadField({ label, value, folder, onChange }) {
           {value && (
             <button
               type="button"
-              onClick={() => onChange("", "")}
+              onClick={() => onChange("", "", "image")}
               className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
             >
               <Trash2 className="h-3.5 w-3.5" /> Remove
@@ -104,8 +144,10 @@ export function ImageUploadField({ label, value, folder, onChange }) {
       <input
         type="text"
         value={value}
-        onChange={(e) => onChange(e.target.value, "")}
-        placeholder="Or paste image URL / path"
+        onChange={(e) =>
+          onChange(e.target.value, "", isVideoUrl(e.target.value) ? "video" : "image")
+        }
+        placeholder={acceptVideo ? "Or paste photo / video URL / path" : "Or paste image URL / path"}
         className="input-field text-xs"
       />
 

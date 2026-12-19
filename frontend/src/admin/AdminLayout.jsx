@@ -1,6 +1,7 @@
 import {
   Briefcase,
   Cpu,
+  Droplets,
   ExternalLink,
   FolderKanban,
   HelpCircle,
@@ -22,6 +23,7 @@ const ADMIN_NAV = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { to: "/admin/services", label: "Services", icon: Briefcase },
+  { to: "/admin/success-stories", label: "Success stories", icon: Droplets },
   { to: "/admin/equipment", label: "Equipment", icon: Cpu },
   { to: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban },
@@ -51,13 +53,13 @@ export function AdminLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-white/[0.08] bg-[#0B1220] text-[#A3A9B8] transition-transform duration-150 ease-unslop lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-white/[0.08] bg-[#06181F] text-[#9EBAC0] transition-transform duration-150 ease-unslop lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
           <Link to="/admin" className="flex items-center gap-2.5 text-[#EEF0F5]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#111A2E] text-[#38BDF8]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0B2B36] text-[#28B8CC]">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                 <path d="M12 3v6m0 0-3-2.5M12 9l3-2.5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M4 14c2.5-1.5 5.5-1.5 8 0s5.5 1.5 8 0" strokeLinecap="round" />
@@ -94,8 +96,8 @@ export function AdminLayout() {
               className={({ isActive }) =>
                 `flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ${
                   isActive
-                    ? "bg-[#1A243B] text-[#EEF0F5] border border-white/[0.08]"
-                    : "text-[#A3A9B8] hover:bg-[#111A2E] hover:text-[#EEF0F5]"
+                    ? "bg-[#0F3A47] text-[#EEF5F6] border border-white/[0.1]"
+                    : "text-[#9EBAC0] hover:bg-[#0B2B36] hover:text-[#EEF5F6]"
                 }`
               }
             >

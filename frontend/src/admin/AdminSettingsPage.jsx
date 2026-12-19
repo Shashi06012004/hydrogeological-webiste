@@ -3,6 +3,7 @@ import { CheckCircle2, Loader2, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSettings } from "../context/SettingsContext";
 import { apiFetch } from "../services/api";
+import { HeroSlidesManager } from "./HeroSlidesManager";
 import { ImageUploadField } from "./ImageUploadField";
 
 export function AdminSettingsPage() {
@@ -33,6 +34,7 @@ export function AdminSettingsPage() {
     instagram: settings.socialLinks?.instagram || "",
     youtube: settings.socialLinks?.youtube || "",
     linkedin: settings.socialLinks?.linkedin || "",
+    heroSlides: Array.isArray(settings.heroSlides) ? settings.heroSlides : [],
   });
 
   useEffect(() => {
@@ -58,6 +60,7 @@ export function AdminSettingsPage() {
       instagram: settings.socialLinks?.instagram || "",
       youtube: settings.socialLinks?.youtube || "",
       linkedin: settings.socialLinks?.linkedin || "",
+      heroSlides: Array.isArray(settings.heroSlides) ? settings.heroSlides : [],
     });
   }, [settings]);
 
@@ -80,7 +83,9 @@ export function AdminSettingsPage() {
     e.preventDefault();
     mutation.mutate({
       businessName: form.businessName,
+      businessNameTe: settings.businessNameTe || "",
       tagline: form.tagline,
+      taglineTe: settings.taglineTe || "",
       location: form.location,
       logo: form.logo,
       logoPublicId: form.logoPublicId,
@@ -88,19 +93,29 @@ export function AdminSettingsPage() {
       whatsapp: form.whatsapp,
       email: form.email,
       address: form.address,
+      businessHours: settings.businessHours || "",
+      expectedResponseTime: settings.expectedResponseTime || "",
+      googleReviewsUrl: settings.googleReviewsUrl || "",
       serviceAreas: form.serviceAreasText
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
       mapUrl: form.mapUrl,
       footerDescription: form.footerDescription,
+      heroMedia: settings.heroMedia || undefined,
+      heroSlides: form.heroSlides.map((slide, idx) => ({
+        ...slide,
+        displayOrder: idx + 1,
+      })),
       trustMetrics: {
+        ...(settings.trustMetrics || {}),
         yearsExperience: form.yearsExperience,
         surveysCompleted: form.surveysCompleted,
         clientCount: form.clientCount,
         serviceLocationsLabel: form.serviceLocationsLabel,
       },
       scientificDisclaimer: form.scientificDisclaimer,
+      scientificDisclaimerTe: settings.scientificDisclaimerTe || "",
       socialLinks: {
         facebook: form.facebook,
         instagram: form.instagram,
@@ -171,6 +186,11 @@ export function AdminSettingsPage() {
           publicId={form.logoPublicId}
           folder="branding"
           onChange={(url, publicId) => setForm({ ...form, logo: url, logoPublicId: publicId })}
+        />
+
+        <HeroSlidesManager
+          slides={form.heroSlides}
+          onChange={(heroSlides) => setForm({ ...form, heroSlides })}
         />
 
         <div className="grid gap-4 sm:grid-cols-3">

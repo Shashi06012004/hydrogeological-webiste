@@ -24,18 +24,18 @@ export function LegalPage({ mode = "privacy" }) {
                 description={`${title} for ${settings.businessName} covering Telangana and Andhra Pradesh bore point survey bookings.`}
             />
 
-            <section className="border-b border-[#1A2421]/[0.08] bg-[#0F5C4D] py-12 text-white">
-                <div className="container-shell">
-                    <div className="inline-flex items-center gap-2 text-xs font-medium text-[#86C7B9]">
-                        <ShieldCheck className="h-4 w-4" /> Telangana &amp; Andhra Pradesh
+            <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#06181F] via-[#0B2B36] to-[#0F3A47] py-12 text-white">
+                <div className="container-shell relative z-10">
+                    <div className="glass-pill border-[#28B8CC]/30 bg-[#28B8CC]/10 text-[#BAEBF0]">
+                        <ShieldCheck className="h-4 w-4 text-[#28B8CC]" /> Telangana &amp; Andhra Pradesh
                     </div>
-                    <h1 className="mt-2 text-3xl font-semibold">{title}</h1>
+                    <h1 className="mt-3 text-3xl font-semibold tracking-tight">{title}</h1>
                 </div>
             </section>
 
             <section className="py-12">
                 <div className="container-shell max-w-4xl">
-                    <div className="surface-card space-y-5 p-6 text-sm leading-relaxed text-[#4F5B56] sm:p-8">
+                    <div className="surface-card space-y-5 p-6 text-sm leading-relaxed text-[#38535B] sm:p-8">
                         {isPrivacy ? (
                             lang === "te" ? (
                                 <>

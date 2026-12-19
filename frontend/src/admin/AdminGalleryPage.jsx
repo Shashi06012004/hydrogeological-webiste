@@ -4,12 +4,21 @@ import { useState } from "react";
 import { apiFetch, resolveMediaUrl } from "../services/api";
 
 const CATEGORIES = [
+  "Field Survey Activities",
+  "Agricultural Land",
+  "Survey Instruments",
+  "Team / Professionals",
+  "Completed Fieldwork",
+  "Farm",
+  "House",
+  "Real Estate",
+  "Success Water",
+  "Instruments",
   "Equipment",
   "Field Surveys",
   "Agricultural Surveys",
   "Residential Surveys",
   "Industrial Surveys",
-  "Survey Graphs",
   "Completed Projects",
 ];
 
@@ -17,7 +26,7 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export function AdminGalleryPage() {
   const queryClient = useQueryClient();
-  const [uploadCategory, setUploadCategory] = useState("Field Surveys");
+  const [uploadCategory, setUploadCategory] = useState("Field Survey Activities");
   const [uploadCaption, setUploadCaption] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");

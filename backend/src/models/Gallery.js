@@ -1,6 +1,11 @@
 import mongoose, { Schema } from "mongoose";
 
 export const GALLERY_CATEGORIES = [
+  "Field Survey Activities",
+  "Agricultural Land",
+  "Survey Instruments",
+  "Team / Professionals",
+  "Completed Fieldwork",
   "Farm",
   "House",
   "Real Estate",

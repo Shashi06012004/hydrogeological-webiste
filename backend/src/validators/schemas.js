@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GALLERY_CATEGORIES } from "../models/Gallery.js";
 import { sanitizeText } from "../utils/sanitize.js";
 
 const cleanString = (max = 200) =>
@@ -126,19 +127,7 @@ export const gallerySchema = z.object({
   imageUrl: z.string().trim().min(1, "Image URL is required"),
   videoUrl: z.string().trim().optional().default(""),
   publicId: z.string().trim().optional().default(""),
-  category: z.enum([
-    "Farm",
-    "House",
-    "Real Estate",
-    "Success Water",
-    "Instruments",
-    "Equipment",
-    "Field Surveys",
-    "Agricultural Surveys",
-    "Residential Surveys",
-    "Industrial Surveys",
-    "Completed Projects",
-  ]),
+  category: z.enum(GALLERY_CATEGORIES),
   caption: cleanString(400).optional().default(""),
   captionTe: cleanString(450).optional().default(""),
   isPlaceholder: z.boolean().optional().default(false),
@@ -274,6 +263,29 @@ export const enquiryUpdateSchema = z.object({
   adminNotes: cleanString(2000).optional(),
 });
 
+const safeMediaUrl = (required = false) => {
+  const base = z.string().trim().max(600);
+  const checked = required ? base.min(1, "Media URL is required") : base;
+  return checked.refine(
+    (val) => !val || val.startsWith("/") || /^https?:\/\//i.test(val),
+    "Media URL must be a relative path or http(s) URL"
+  );
+};
+
+export const heroSlideSchema = z.object({
+  id: cleanString(80).optional().default(""),
+  mediaType: z.enum(["image", "video"]).optional().default("image"),
+  url: safeMediaUrl(true),
+  posterUrl: safeMediaUrl(false).optional().default(""),
+  publicId: z.string().trim().max(260).optional().default(""),
+  label: cleanString(120).optional().default(""),
+  labelTe: cleanString(140).optional().default(""),
+  alt: cleanString(220).optional().default(""),
+  durationSeconds: z.coerce.number().int().min(3).max(60).optional().default(6),
+  displayOrder: z.coerce.number().int().min(0).max(500).optional().default(0),
+  isActive: z.boolean().optional().default(true),
+});
+
 export const businessSettingsSchema = z.object({
   businessName: cleanString(160).pipe(z.string().min(2)),
   businessNameTe: cleanString(180).optional().default(""),
@@ -331,6 +343,7 @@ export const businessSettingsSchema = z.object({
       instrumentPhotoUrl: z.string().trim().optional().default(""),
     })
     .optional(),
+  heroSlides: z.array(heroSlideSchema).max(20).optional(),
   pricing: z
     .object({
       startingPrice: cleanString(120).optional().default(""),

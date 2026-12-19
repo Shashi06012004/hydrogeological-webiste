@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, MessageCircle, Send } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { CheckCircle2, Loader2, MessageCircle, Phone, Send } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,36 +8,31 @@ import { useLanguage } from "../context/LanguageContext";
 import { useSettings } from "../context/SettingsContext";
 import { DISTRICTS } from "../data/districts";
 import { apiFetch } from "../services/api";
-import { buildSurveyWhatsAppMessage, buildWhatsAppUrl } from "../utils/contact";
+import {
+  buildSurveyWhatsAppMessage,
+  buildTelUrl,
+  buildWhatsAppUrl,
+  formatPhoneDisplay,
+  isConfiguredValue,
+} from "../utils/contact";
+
+const SURVEY_REQUIREMENTS = ["Agricultural Land", "Residential", "Commercial", "Other"];
 
 const enquirySchema = z.object({
-  name: z.string().trim().min(2, "Please enter your name"),
+  name: z.string().trim().min(2, "Please enter customer name"),
   phone: z
     .string()
     .trim()
-    .regex(/^[+\d\s()-]{7,20}$/, "Please enter a valid 10-digit mobile number"),
-  village: z.string().trim().min(2, "Please enter village / area name"),
-  mandal: z.string().trim().min(2, "Please enter mandal name"),
+    .regex(/^[+\d\s()-]{10,20}$/, "Please enter a valid mobile number (at least 10 digits)"),
   district: z.string().trim().min(2, "Please enter district name"),
-  landType: z.string().trim().min(2, "Please select land type"),
-  landSize: z.string().trim().max(80).optional().default(""),
-  preferredDate: z.string().trim().max(60).optional().default(""),
-  mapPinUrl: z.string().trim().max(500).optional().default(""),
-  service: z.string().trim().optional().default("Bore Point Survey"),
-  preferredContact: z.enum(["Phone", "WhatsApp", "Email"]).optional().default("Phone"),
+  village: z.string().trim().min(2, "Please enter village or location name"),
+  landType: z.enum(["Agricultural Land", "Residential", "Commercial", "Other"]),
   message: z.string().trim().max(2000).optional().default(""),
 });
 
 export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
   const { settings } = useSettings();
-  const { t, landTypeLabel } = useLanguage();
-
-  const { data: servicesRes } = useQuery({
-    queryKey: ["public-services"],
-    queryFn: () => apiFetch("/services"),
-  });
-
-  const services = servicesRes?.data || [];
+  const { lang, t } = useLanguage();
 
   const {
     register,
@@ -51,22 +46,12 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
     defaultValues: {
       name: "",
       phone: "",
-      village: "",
-      mandal: "",
       district: defaultDistrict || "",
-      landType: "Farm",
-      landSize: "",
-      preferredDate: "",
-      mapPinUrl: "",
-      service: defaultService || "Farm Bore Point Survey",
-      preferredContact: "Phone",
-      message: "",
+      village: "",
+      landType: "Agricultural Land",
+      message: defaultService ? `Interested in: ${defaultService}` : "",
     },
   });
-
-  useEffect(() => {
-    if (defaultService) setValue("service", defaultService);
-  }, [defaultService, setValue]);
 
   useEffect(() => {
     if (defaultDistrict) setValue("district", defaultDistrict);
@@ -77,56 +62,69 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
       apiFetch("/enquiries", {
         method: "POST",
         body: JSON.stringify({
-          ...values,
-          location: [values.village, values.mandal, values.district].filter(Boolean).join(", "),
+          name: values.name,
+          phone: values.phone,
+          district: values.district,
+          village: values.village,
+          location: [values.village, values.district].filter(Boolean).join(", "),
+          landType: values.landType,
+          service: values.landType,
+          preferredContact: "Phone",
+          message: values.message,
         }),
       }),
     onSuccess: () => {
       reset({
         name: "",
         phone: "",
-        village: "",
-        mandal: "",
         district: defaultDistrict || "",
-        landType: "Farm",
-        landSize: "",
-        preferredDate: "",
-        mapPinUrl: "",
-        service: defaultService || services[0]?.title || "Farm Bore Point Survey",
-        preferredContact: "Phone",
+        village: "",
+        landType: "Agricultural Land",
         message: "",
       });
     },
   });
 
   const village = watch("village");
-  const mandal = watch("mandal");
   const district = watch("district");
   const landType = watch("landType");
 
+  const primaryPhone = settings.phone || "8125376626";
+  const telHref = buildTelUrl(primaryPhone);
   const waHref = buildWhatsAppUrl(
-    settings.whatsapp || settings.phone || "8125376626",
-    buildSurveyWhatsAppMessage({ village, mandal, district, landType })
+    settings.whatsapp || primaryPhone,
+    buildSurveyWhatsAppMessage({ village, district, landType })
   );
 
+  const requirementLabel = (type) => {
+    if (lang !== "te") return type;
+    const teMap = {
+      "Agricultural Land": "వ్యవసాయ భూమి (Agricultural Land)",
+      Residential: "ఇంటి స్థలం (Residential)",
+      Commercial: "వాణిజ్య స్థలం (Commercial)",
+      Other: "ఇతర అవసరం (Other)",
+    };
+    return teMap[type] || type;
+  };
+
   return (
-    <div className="surface-card p-6 sm:p-8">
-      <h3 className="text-xl font-semibold text-[#1A2421]">{t.booking.formTitle}</h3>
-      <p className="mt-1.5 text-sm text-[#4F5B56]">{t.booking.subtitle}</p>
+    <div className="glass-surface p-6 sm:p-8">
+      <h3 className="text-xl font-semibold text-[#0A2128]">{t.booking.formTitle}</h3>
+      <p className="mt-1.5 text-sm text-[#38535B]">{t.booking.subtitle}</p>
 
       {mutation.isSuccess && (
         <div
           role="status"
-          className="mt-5 flex flex-col gap-3 rounded-lg border border-[#1A7F4B]/30 bg-[#EEF7F2] p-4 text-sm text-[#0F5C4D]"
+          className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#0B6E87]/25 bg-[#0B6E87]/10 p-4 text-sm text-[#06181F]"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1A7F4B]" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0B6E87]" />
             <div>
               <p className="font-semibold">{t.booking.successTitle}</p>
-              <p className="mt-0.5 text-xs text-[#4F5B56]">{mutation.data?.message}</p>
+              <p className="mt-0.5 text-xs text-[#38535B]">{mutation.data?.message}</p>
             </div>
           </div>
-          {waHref && (
+          {waHref && isConfiguredValue(settings.whatsapp || primaryPhone) && (
             <a
               href={waHref}
               target="_blank"
@@ -143,16 +141,24 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
       {mutation.isError && (
         <div
           role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
         >
-          {mutation.error?.message || "Failed to submit enquiry. Please check your details."}
+          {mutation.error?.message ||
+            "Could not submit your request. Please check your details or call us directly."}
         </div>
       )}
 
-      <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="mt-6 space-y-4">
+      <form
+        onSubmit={handleSubmit((values) => {
+          if (mutation.isPending) return;
+          mutation.mutate(values);
+        })}
+        className="mt-6 space-y-4"
+        noValidate
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="enq-name" className="block text-xs font-medium text-[#1A2421]">
+            <label htmlFor="enq-name" className="block text-xs font-medium text-[#0A2128]">
               {t.booking.nameLabel}
             </label>
             <input
@@ -166,7 +172,7 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
           </div>
 
           <div>
-            <label htmlFor="enq-phone" className="block text-xs font-medium text-[#1A2421]">
+            <label htmlFor="enq-phone" className="block text-xs font-medium text-[#0A2128]">
               {t.booking.phoneLabel}
             </label>
             <input
@@ -180,41 +186,9 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="enq-village" className="block text-xs font-medium text-[#1A2421]">
-              {t.booking.villageLabel}
-            </label>
-            <input
-              id="enq-village"
-              type="text"
-              placeholder={t.booking.villagePlaceholder}
-              className="input-field mt-1.5"
-              {...register("village")}
-            />
-            {errors.village && (
-              <p className="mt-1 text-xs text-red-600">{errors.village.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="enq-mandal" className="block text-xs font-medium text-[#1A2421]">
-              {t.booking.mandalLabel}
-            </label>
-            <input
-              id="enq-mandal"
-              type="text"
-              placeholder={t.booking.mandalPlaceholder}
-              className="input-field mt-1.5"
-              {...register("mandal")}
-            />
-            {errors.mandal && (
-              <p className="mt-1 text-xs text-red-600">{errors.mandal.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="enq-district" className="block text-xs font-medium text-[#1A2421]">
+            <label htmlFor="enq-district" className="block text-xs font-medium text-[#0A2128]">
               {t.booking.districtLabel}
             </label>
             <input
@@ -234,58 +208,42 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
               <p className="mt-1 text-xs text-red-600">{errors.district.message}</p>
             )}
           </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label htmlFor="enq-landType" className="block text-xs font-medium text-[#1A2421]">
-              {t.booking.landTypeLabel}
-            </label>
-            <select id="enq-landType" className="input-field mt-1.5" {...register("landType")}>
-              {t.booking.landTypes.map((type) => (
-                <option key={type} value={type}>
-                  {landTypeLabel(type)}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <div>
-            <label htmlFor="enq-landSize" className="block text-xs font-medium text-[#1A2421]">
-              {t.booking.landSizeLabel}
+            <label htmlFor="enq-village" className="block text-xs font-medium text-[#0A2128]">
+              {t.booking.villageLabel}
             </label>
             <input
-              id="enq-landSize"
+              id="enq-village"
               type="text"
-              placeholder={t.booking.landSizePlaceholder}
+              placeholder={t.booking.villagePlaceholder}
               className="input-field mt-1.5"
-              {...register("landSize")}
+              {...register("village")}
             />
-          </div>
-
-          <div>
-            <label htmlFor="enq-date" className="block text-xs font-medium text-[#1A2421]">
-              {t.booking.preferredDateLabel}
-            </label>
-            <input id="enq-date" type="date" className="input-field mt-1.5" {...register("preferredDate")} />
+            {errors.village && (
+              <p className="mt-1 text-xs text-red-600">{errors.village.message}</p>
+            )}
           </div>
         </div>
 
         <div>
-          <label htmlFor="enq-mapPin" className="block text-xs font-medium text-[#1A2421]">
-            {t.booking.mapPinLabel}
+          <label htmlFor="enq-landType" className="block text-xs font-medium text-[#0A2128]">
+            {t.booking.landTypeLabel}
           </label>
-          <input
-            id="enq-mapPin"
-            type="text"
-            placeholder={t.booking.mapPinPlaceholder}
-            className="input-field mt-1.5"
-            {...register("mapPinUrl")}
-          />
+          <select id="enq-landType" className="input-field mt-1.5" {...register("landType")}>
+            {SURVEY_REQUIREMENTS.map((type) => (
+              <option key={type} value={type}>
+                {requirementLabel(type)}
+              </option>
+            ))}
+          </select>
+          {errors.landType && (
+            <p className="mt-1 text-xs text-red-600">{errors.landType.message}</p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="enq-message" className="block text-xs font-medium text-[#1A2421]">
+          <label htmlFor="enq-message" className="block text-xs font-medium text-[#0A2128]">
             {t.booking.messageLabel}
           </label>
           <textarea
@@ -316,10 +274,10 @@ export function EnquiryForm({ defaultService = "", defaultDistrict = "" }) {
             )}
           </button>
 
-          {waHref && (
-            <a href={waHref} target="_blank" rel="noreferrer" className="btn-whatsapp justify-center">
-              <MessageCircle className="h-4 w-4" />
-              {t.booking.sendWhatsappBtn}
+          {telHref && isConfiguredValue(primaryPhone) && (
+            <a href={telHref} className="btn-call justify-center text-xs sm:text-sm">
+              <Phone className="h-4 w-4" />
+              {t.nav.callNow}: {formatPhoneDisplay(primaryPhone)}
             </a>
           )}
         </div>

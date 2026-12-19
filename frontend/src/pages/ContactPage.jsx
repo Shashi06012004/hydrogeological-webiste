@@ -23,15 +23,19 @@ export function ContactPage() {
         description={`Contact ${settings.businessName} to book an underground water detection or borewell point selection survey.`}
       />
 
-      <section className="border-b border-[#1A2421]/[0.08] bg-[#0F5C4D] py-14 text-white lg:py-16">
-        <div className="container-shell max-w-4xl">
-          <p className="text-xs font-medium text-[#86C7B9]">Contact &amp; booking</p>
-          <h1 className="mt-3 font-display text-3xl font-semibold tracking-[-0.02em] sm:text-5xl">
-            Schedule Your Groundwater Survey
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#06181F] via-[#0B2B36] to-[#0F3A47] py-14 text-white lg:py-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#28B8CC]/15 blur-3xl"
+        />
+        <div className="container-shell relative z-10 max-w-4xl">
+          <p className="glass-pill border-[#28B8CC]/30 bg-[#28B8CC]/10 text-[#BAEBF0]">Contact &amp; booking</p>
+          <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-5xl">
+            Schedule Your Bore Point Survey
           </h1>
-          <p className="mt-4 text-base text-[#D4DDD9] sm:text-lg">
-            Reach out via the enquiry form, phone, or WhatsApp to coordinate an equipment-based
-            groundwater assessment for your property.
+          <p className="mt-4 text-base text-[#CBE0E3] sm:text-lg">
+            Reach out via the booking form, phone, or WhatsApp to confirm survey availability for
+            your land in Telangana or Andhra Pradesh.
           </p>
         </div>
       </section>
@@ -40,42 +44,42 @@ export function ContactPage() {
         <div className="container-shell grid gap-10 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="surface-card space-y-5 p-6">
-              <h2 className="font-display text-lg font-semibold text-[#1A2421]">
+              <h2 className="font-display text-lg font-semibold text-[#0A2128]">
                 Direct business details
               </h2>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1A2421]/[0.08] bg-[#F7F6F2] text-[#4F5B56]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#0A2128]/[0.08] bg-[#F2F7F6] text-[#38535B]">
                   <Phone className="h-4 w-4" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#6F7B76]">Phone</p>
+                  <p className="text-xs text-[#587179]">Phone</p>
                   {telHref ? (
                     <a
                       href={telHref}
-                      className="font-mono text-sm font-medium tabular-nums text-[#1A2421] hover:text-[#1B6CA8]"
+                      className="font-mono text-sm font-medium tabular-nums text-[#0A2128] hover:text-[#0B6E87]"
                     >
                       {settings.phone}
                     </a>
                   ) : (
-                    <p className="text-sm font-medium text-[#1A2421]">{settings.phone}</p>
+                    <p className="text-sm font-medium text-[#0A2128]">{settings.phone}</p>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1A2421]/[0.08] bg-[#F7F6F2] text-[#1A7F4B]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#0A2128]/[0.08] bg-[#F2F7F6] text-[#0F766E]">
                   <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#6F7B76]">WhatsApp</p>
-                  <p className="text-sm font-medium text-[#1A2421]">{settings.whatsapp}</p>
+                  <p className="text-xs text-[#587179]">WhatsApp</p>
+                  <p className="text-sm font-medium text-[#0A2128]">{settings.whatsapp}</p>
                   {waHref && (
                     <a
                       href={waHref}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#1A7F4B] hover:underline"
+                      className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:underline"
                     >
                       Open WhatsApp chat <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </a>
@@ -84,42 +88,42 @@ export function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1A2421]/[0.08] bg-[#F7F6F2] text-[#4F5B56]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#0A2128]/[0.08] bg-[#F2F7F6] text-[#38535B]">
                   <Mail className="h-4 w-4" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#6F7B76]">Email</p>
+                  <p className="text-xs text-[#587179]">Email</p>
                   {isConfiguredValue(settings.email) ? (
                     <a
                       href={`mailto:${settings.email}`}
-                      className="text-sm font-medium text-[#1A2421] hover:text-[#1B6CA8]"
+                      className="text-sm font-medium text-[#0A2128] hover:text-[#0B6E87]"
                     >
                       {settings.email}
                     </a>
                   ) : (
-                    <p className="text-sm font-medium text-[#1A2421]">{settings.email}</p>
+                    <p className="text-sm font-medium text-[#0A2128]">{settings.email}</p>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1A2421]/[0.08] bg-[#F7F6F2] text-[#4F5B56]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#0A2128]/[0.08] bg-[#F2F7F6] text-[#38535B]">
                   <MapPin className="h-4 w-4" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="text-xs text-[#6F7B76]">Business address</p>
-                  <p className="text-sm leading-relaxed text-[#4F5B56]">{settings.address}</p>
+                  <p className="text-xs text-[#587179]">Business address</p>
+                  <p className="text-sm leading-relaxed text-[#38535B]">{settings.address}</p>
                 </div>
               </div>
             </div>
 
             <div className="surface-card p-6">
-              <h3 className="font-display text-base font-semibold text-[#1A2421]">Service areas</h3>
+              <h3 className="font-display text-base font-semibold text-[#0A2128]">Service areas</h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {settings.serviceAreas.map((area) => (
                   <span
                     key={area}
-                    className="rounded-md border border-[#1A2421]/[0.08] bg-[#F7F6F2] px-3 py-1.5 text-xs font-medium text-[#1A2421]"
+                    className="rounded-md border border-[#0A2128]/[0.08] bg-[#F2F7F6] px-3 py-1.5 text-xs font-medium text-[#0A2128]"
                   >
                     {area}
                   </span>
@@ -129,15 +133,15 @@ export function ContactPage() {
 
             {hasMapUrl && (
               <div className="surface-card overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[#1A2421]/[0.06] px-6 py-4">
-                  <h3 className="font-display text-base font-semibold text-[#1A2421]">
+                <div className="flex items-center justify-between border-b border-[#0A2128]/[0.06] px-6 py-4">
+                  <h3 className="font-display text-base font-semibold text-[#0A2128]">
                     Google Maps location
                   </h3>
                   <a
                     href={settings.mapUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#1B6CA8] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0B6E87] hover:underline"
                   >
                     Open map <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </a>
@@ -151,7 +155,7 @@ export function ContactPage() {
                     referrerPolicy="no-referrer-when-downgrade"
                   />
                 ) : (
-                  <div className="p-6 text-xs text-[#6F7B76]">
+                  <div className="p-6 text-xs text-[#587179]">
                     <a
                       href={settings.mapUrl}
                       target="_blank"

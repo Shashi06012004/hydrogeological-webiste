@@ -1,5 +1,22 @@
 import mongoose, { Schema } from "mongoose";
 
+const heroSlideSchema = new Schema(
+  {
+    id: { type: String, default: "", trim: true, maxlength: 80 },
+    mediaType: { type: String, enum: ["image", "video"], default: "image" },
+    url: { type: String, required: true, trim: true, maxlength: 600 },
+    posterUrl: { type: String, default: "", trim: true, maxlength: 600 },
+    publicId: { type: String, default: "", trim: true, maxlength: 260 },
+    label: { type: String, default: "", trim: true, maxlength: 120 },
+    labelTe: { type: String, default: "", trim: true, maxlength: 140 },
+    alt: { type: String, default: "", trim: true, maxlength: 220 },
+    durationSeconds: { type: Number, min: 3, max: 60, default: 6 },
+    displayOrder: { type: Number, default: 0 },
+    isActive: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
 const businessSettingsSchema = new Schema(
   {
     singletonKey: { type: String, default: "primary", unique: true },
@@ -131,6 +148,10 @@ const businessSettingsSchema = new Schema(
       fieldPhotoUrl: { type: String, default: "/images/hero-field-survey.jpg", trim: true },
       successVideoUrl: { type: String, default: "", trim: true },
       instrumentPhotoUrl: { type: String, default: "/images/equipment-field-kit.jpg", trim: true },
+    },
+    heroSlides: {
+      type: [heroSlideSchema],
+      default: [],
     },
     pricing: {
       startingPrice: { type: String, default: "Call for site-based quote", trim: true, maxlength: 120 },

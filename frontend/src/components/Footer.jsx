@@ -2,7 +2,6 @@ import { Clock, Mail, MessageCircle, Phone, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { useSettings } from "../context/SettingsContext";
-import { DISTRICTS } from "../data/districts";
 import {
   buildTelUrl,
   buildWhatsAppUrl,
@@ -39,12 +38,16 @@ export function Footer() {
         "Groundwater availability depends on natural geology. Survey is a scientific assessment to identify the best possible bore point and is not an absolute guarantee of water yield.";
 
   return (
-    <footer className="border-t border-[#1A2421]/10 bg-[#111917] text-[#D4DDD9]">
-      <div className="container-shell py-14">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#06181F] text-[#CBE0E3]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-[#0B6E87]/10 blur-3xl"
+      />
+      <div className="container-shell relative z-10 py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F5C4D] text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0B6E87] to-[#0F766E] text-white shadow-sm">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                   <path d="M12 3v7m0 0-3-2.5M12 10l3-2.5" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="M4 14.5c2.5-1.5 5.5-1.5 8 0s5.5 1.5 8 0" strokeLinecap="round" />
@@ -53,28 +56,31 @@ export function Footer() {
               </div>
               <div>
                 <p className="text-base font-semibold text-white">{displayBusiness}</p>
-                <p className="text-xs text-[#9EACA7]">{settings.location}</p>
+                <p className="text-xs text-[#6FE0EC]">{settings.location}</p>
               </div>
             </div>
-            <p className="text-sm leading-relaxed text-[#9EACA7]">
+            <p className="text-sm leading-relaxed text-[#8FAEB3]">
               {lang === "te" ? settings.taglineTe || t.hero.subtitle : settings.footerDescription}
             </p>
-            {settings.businessHours && (
-              <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#16221F] px-3 py-1.5 text-xs text-[#D4DDD9]">
-                <Clock className="h-3.5 w-3.5 text-[#86C7B9]" />
-                <span>{settings.businessHours}</span>
-              </div>
-            )}
+            <div className="glass-pill border-white/15 bg-white/[0.05] text-[#CBE0E3]">
+              <Clock className="h-3.5 w-3.5 text-[#28B8CC]" />
+              <span>{settings.businessHours || "Monday – Sunday: 9:00 AM – 7:00 PM"}</span>
+            </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-medium text-[#86C7B9]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#28B8CC]">
               {t.footer.quickLinks}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link to="/services" className="transition-colors hover:text-white">
-                  {t.nav.services}
+                <Link to="/" className="transition-colors hover:text-white">
+                  {t.nav.home}
+                </Link>
+              </li>
+              <li>
+                <Link to="/#how-it-works" className="transition-colors hover:text-white">
+                  {t.nav.howItWorks}
                 </Link>
               </li>
               <li>
@@ -88,13 +94,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/projects" className="transition-colors hover:text-white">
-                  {t.projects.label}
+                <Link to="/instruments" className="transition-colors hover:text-white">
+                  {t.nav.instruments}
                 </Link>
               </li>
               <li>
-                <Link to="/how-it-works" className="transition-colors hover:text-white">
-                  {t.nav.howItWorks}
+                <Link to="/gallery" className="transition-colors hover:text-white">
+                  {lang === "te" ? "గ్యాలరీ" : "Gallery"}
                 </Link>
               </li>
               <li>
@@ -106,48 +112,47 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-medium text-[#86C7B9]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#28B8CC]">
               {t.footer.areasTitle}
             </h3>
-            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-xs text-[#D4DDD9]">
-              {DISTRICTS.slice(0, 10).map((dist) => (
-                <Link
-                  key={dist.slug}
-                  to={`/locations/${dist.slug}`}
-                  className="transition-colors hover:text-white hover:underline"
-                >
-                  {lang === "te" ? dist.nameTe : dist.name}
-                </Link>
-              ))}
-            </div>
+            <p className="mt-4 text-sm leading-relaxed text-[#CBE0E3]">
+              {lang === "te"
+                ? "తెలంగాణ మరియు ఆంధ్రప్రదేశ్ అంతటా గ్రామ & పట్టణ ప్రాంతాలకు సర్వే సేవలు (అందుబాటును బట్టి)."
+                : "Serving farmers, residential plots, and agricultural properties across Telangana & Andhra Pradesh (subject to availability)."}
+            </p>
+            {settings.serviceAreas?.length > 0 && (
+              <p className="mt-3 text-xs leading-relaxed text-[#8FAEB3]">
+                {settings.serviceAreas.slice(0, 10).join(" • ")}
+              </p>
+            )}
             {isConfiguredValue(settings.address) && (
-              <p className="mt-4 text-xs leading-relaxed text-[#9EACA7]">{settings.address}</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#8FAEB3]">{settings.address}</p>
             )}
           </div>
 
           <div>
-            <h3 className="text-xs font-medium text-[#86C7B9]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#28B8CC]">
               {t.footer.contactsTitle}
             </h3>
             <div className="mt-4 space-y-4 text-sm">
-              <div className="rounded-xl border border-white/10 bg-[#16221F] p-3">
+              <div className="glass-dark border-white/10 bg-white/[0.04] p-3.5">
                 <p className="font-semibold text-white">{primaryName}</p>
-                <p className="text-xs text-[#9EACA7]">{primaryRole}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {primaryTel && (
+                <p className="text-xs text-[#8FAEB3]">{primaryRole}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {primaryTel && isConfiguredValue(primaryPhone) && (
                     <a
                       href={primaryTel}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#C85A17] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#A84A10]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#C4511D] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#A13E12]"
                     >
                       <Phone className="h-3 w-3" /> {formatPhoneDisplay(primaryPhone)}
                     </a>
                   )}
-                  {primaryWa && (
+                  {primaryWa && isConfiguredValue(settings.whatsapp || primaryPhone) && (
                     <a
                       href={primaryWa}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#1A7F4B] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#14663C]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#15803D] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
                     >
                       <MessageCircle className="h-3 w-3" /> WhatsApp
                     </a>
@@ -155,38 +160,40 @@ export function Footer() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-[#16221F] p-3">
-                <p className="font-semibold text-white">{secondaryName}</p>
-                <p className="text-xs text-[#9EACA7]">
-                  {lang === "te"
-                    ? settings.secondaryContact?.roleTe || "ఫీల్డ్ సర్వే కోఆర్డినేటర్"
-                    : settings.secondaryContact?.role || "Field Survey Coordinator"}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {secondaryTel && (
-                    <a
-                      href={secondaryTel}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#C85A17] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#A84A10]"
-                    >
-                      <Phone className="h-3 w-3" /> {formatPhoneDisplay(secondaryPhone)}
-                    </a>
-                  )}
-                  {secondaryWa && (
-                    <a
-                      href={secondaryWa}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#1A7F4B] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#14663C]"
-                    >
-                      <MessageCircle className="h-3 w-3" /> WhatsApp
-                    </a>
-                  )}
+              {secondaryName && isConfiguredValue(secondaryPhone) && (
+                <div className="glass-dark border-white/10 bg-white/[0.04] p-3.5">
+                  <p className="font-semibold text-white">{secondaryName}</p>
+                  <p className="text-xs text-[#8FAEB3]">
+                    {lang === "te"
+                      ? settings.secondaryContact?.roleTe || "ఫీల్డ్ సర్వే కోఆర్డినేటర్"
+                      : settings.secondaryContact?.role || "Field Survey Coordinator"}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {secondaryTel && (
+                      <a
+                        href={secondaryTel}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#C4511D] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#A13E12]"
+                      >
+                        <Phone className="h-3 w-3" /> {formatPhoneDisplay(secondaryPhone)}
+                      </a>
+                    )}
+                    {secondaryWa && (
+                      <a
+                        href={secondaryWa}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#15803D] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#166534]"
+                      >
+                        <MessageCircle className="h-3 w-3" /> WhatsApp
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {isConfiguredValue(settings.email) && (
-                <div className="flex items-center gap-2 text-xs text-[#9EACA7]">
-                  <Mail className="h-4 w-4 text-[#86C7B9]" />
+                <div className="flex items-center gap-2 text-xs text-[#8FAEB3]">
+                  <Mail className="h-4 w-4 text-[#28B8CC]" />
                   <a href={`mailto:${settings.email}`} className="hover:text-white">
                     {settings.email}
                   </a>
@@ -196,15 +203,15 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex items-start gap-3 rounded-xl border border-white/10 bg-[#16221F] p-4 text-xs leading-relaxed text-[#D4DDD9]">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#C88A2E]" />
+        <div className="mt-10 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-xs leading-relaxed text-[#CBE0E3] backdrop-blur-md">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#28B8CC]" />
           <p>
             <strong className="font-semibold text-white">{t.footer.disclaimerHeading} </strong>
             {disclaimerText}
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#9EACA7] sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#8FAEB3] sm:flex-row">
           <p>
             &copy; {new Date().getFullYear()} {displayBusiness}. Telangana &amp; Andhra Pradesh.
           </p>

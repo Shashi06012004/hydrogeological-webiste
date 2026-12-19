@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AuthProvider } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { SettingsProvider } from "./context/SettingsContext";
 import { PublicLayout } from "./layouts/PublicLayout";
+import { HomePage } from "./pages/HomePage";
 
-const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
 const AboutPage = lazy(() => import("./pages/AboutPage").then((m) => ({ default: m.AboutPage })));
 const ServicesPage = lazy(() =>
   import("./pages/ServicesPage").then((m) => ({ default: m.ServicesPage }))
@@ -19,6 +20,12 @@ const SuccessStoriesPage = lazy(() =>
 );
 const ProjectsPage = lazy(() =>
   import("./pages/ProjectsPage").then((m) => ({ default: m.ProjectsPage }))
+);
+const InstrumentsPage = lazy(() =>
+  import("./pages/InstrumentsPage").then((m) => ({ default: m.InstrumentsPage }))
+);
+const GalleryPage = lazy(() =>
+  import("./pages/GalleryPage").then((m) => ({ default: m.GalleryPage }))
 );
 const HowItWorksPage = lazy(() =>
   import("./pages/HowItWorksPage").then((m) => ({ default: m.HowItWorksPage }))
@@ -84,20 +91,24 @@ const queryClient = new QueryClient({
 
 function LightweightFallback() {
   return (
-    <div className="container-shell py-12">
-      <div className="h-32 animate-pulse rounded-2xl bg-white/70" />
+    <div className="flex min-h-[60vh] items-center justify-center bg-[#F2F7F6] px-4 py-16 text-sm text-[#38535B]">
+      <div className="flex items-center gap-3 rounded-full border border-[#0A2128]/10 bg-white/90 px-5 py-2.5 shadow-sm">
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0B6E87]/25 border-t-[#0B6E87]" />
+        <span>Loading page...</span>
+      </div>
     </div>
   );
 }
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <SettingsProvider>
-          <AuthProvider>
-            <BrowserRouter>
-              <Suspense fallback={<LightweightFallback />}>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <LanguageProvider>
+          <SettingsProvider>
+            <AuthProvider>
+              <BrowserRouter>
+                <Suspense fallback={<LightweightFallback />}>
                 <Routes>
                   <Route element={<PublicLayout />}>
                     <Route path="/" element={<HomePage />} />
@@ -105,8 +116,9 @@ export function App() {
                     <Route path="/services" element={<ServicesPage />} />
                     <Route path="/services/:slug" element={<ServiceDetailPage />} />
                     <Route path="/success-stories" element={<SuccessStoriesPage />} />
+                    <Route path="/instruments" element={<InstrumentsPage />} />
+                    <Route path="/gallery" element={<GalleryPage />} />
                     <Route path="/projects" element={<ProjectsPage />} />
-                    <Route path="/gallery" element={<ProjectsPage />} />
                     <Route path="/how-it-works" element={<HowItWorksPage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/locations/:districtSlug" element={<LocationLandingPage />} />
@@ -133,12 +145,13 @@ export function App() {
 
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </AuthProvider>
-        </SettingsProvider>
-      </LanguageProvider>
-    </QueryClientProvider>
+                </Suspense>
+              </BrowserRouter>
+            </AuthProvider>
+          </SettingsProvider>
+        </LanguageProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
